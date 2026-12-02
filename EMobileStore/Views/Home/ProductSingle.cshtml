@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <style>
@@ -80,9 +80,9 @@
             </div>
             <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
 
-                @if (ViewBag.rate != null)
+                @if (TempData["rate"] != null)
                 {
-                    <h2 class="circle-primary-color"> @ViewBag.rate</h2>
+                    <h2 class="circle-primary-color"> @TempData["rate"]</h2>
                 }
 
                 <div class="product-single">
@@ -107,31 +107,31 @@
                         </div>
 
                         <!--For Rating-->
-                        <form method="post" action="@Url.Action("star","Home")" id="jsform">
-                            <div class="rate">
-                                Rate:
+                        @if (Request.IsAuthenticated)
+                        {
+                            <form method="post" action="@Url.Action("star", "Home")" id="jsform">
+                                @Html.AntiForgeryToken()
+                                <div class="rate">
+                                    Rate:
 
-                                <input type="radio" id="star5" name="rate" value="5" />
-                                <label for="star5" title="text">5 stars</label>
-                                <input type="radio" id="star4" name="rate" value="4" />
-                                <label for="star4" title="text">4 stars</label>
-                                <input type="radio" id="star3" name="rate" value="3" />
-                                <label for="star3" title="text">3 stars</label>
-                                <input type="radio" id="star2" name="rate" value="2" />
-                                <label for="star2" title="text">2 stars</label>
-                                <input type="radio" id="star1" name="rate" value="1" />
-                                <label for="star1" title="text">1 star</label>
-                                <input type="hidden" name="id" value="@ViewBag.productd.ProductId" />
-
-                        </form>
-                        <script type='text/javascript' src='http://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js'>
-                        </script>
-                        <script>
-                                                $(document).ready(function () {
-                                                    $('input[name=rate]').change(function () {
-                                                        $('form').submit();
-                                                    });
-                                                });  </script>
+                                    <input type="radio" id="star5" name="rate" value="5" />
+                                    <label for="star5" title="text">5 stars</label>
+                                    <input type="radio" id="star4" name="rate" value="4" />
+                                    <label for="star4" title="text">4 stars</label>
+                                    <input type="radio" id="star3" name="rate" value="3" />
+                                    <label for="star3" title="text">3 stars</label>
+                                    <input type="radio" id="star2" name="rate" value="2" />
+                                    <label for="star2" title="text">2 stars</label>
+                                    <input type="radio" id="star1" name="rate" value="1" />
+                                    <label for="star1" title="text">1 star</label>
+                                    <input type="hidden" name="id" value="@ViewBag.productd.ProductId" />
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <p><a href="@Url.Action("Login", "Account")">Log in</a> to rate this product.</p>
+                        }
                     </div>
 
                     <!--End Rating-->
@@ -677,3 +677,13 @@
 </body>
 
 </html>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#jsform input[name=rate]').change(function () {
+                $('#jsform').submit();
+            });
+        });
+    </script>
+}

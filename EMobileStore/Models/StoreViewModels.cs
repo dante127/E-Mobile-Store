@@ -1,0 +1,48 @@
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+
+namespace EMobileStore.Models
+{
+    public class CartItemViewModel
+    {
+        public int ProductId { get; set; }
+        public string Name { get; set; }
+        public string Photo { get; set; }
+        public double UnitPrice { get; set; }
+        public int Quantity { get; set; }
+
+        public double LineTotal
+        {
+            get { return UnitPrice * Quantity; }
+        }
+    }
+
+    public class CartViewModel
+    {
+        public CartViewModel()
+        {
+            Items = new List<CartItemViewModel>();
+        }
+
+        public IList<CartItemViewModel> Items { get; set; }
+
+        public int ItemCount
+        {
+            get { return Items.Sum(i => i.Quantity); }
+        }
+
+        public double Subtotal
+        {
+            get { return Items.Sum(i => i.LineTotal); }
+        }
+    }
+
+    public class CheckoutViewModel
+    {
+        [Required]
+        [StringLength(100)]
+        [Display(Name = "Full name")]
+        public string Name { get; set; }
+    }
+}

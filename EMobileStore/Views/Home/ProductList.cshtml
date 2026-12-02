@@ -1,4 +1,4 @@
-﻿
+
 @{
     ViewBag.Title = "ProductList";
 }
@@ -51,9 +51,9 @@
             
 
 
-                    @if (Session["rate"] != null)
+                    @if (TempData["rate"] != null)
                     {
-                        <h2 style="background-color:green; font-size:medium"> @Session["rate"]</h2>
+                        <h2 style="background-color:green; font-size:medium"> @TempData["rate"]</h2>
                     }
 
 
