@@ -1,4 +1,4 @@
-﻿@model IEnumerable<EMobileStore.Models.Product>
+@model IEnumerable<EMobileStore.Models.Product>
 
 <!DOCTYPE html>
 <html>
@@ -69,26 +69,7 @@
                 <!-- account -->
                 <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
                     <div class="account-section">
-                        @if (Session["ad"] != null)
-                        {
-                            <ul class="nav navbar-nav navbar-right">
-                                <li>@Html.ActionLink("Admin Page", "index", "products")</li>
-                                <li>@Html.ActionLink("Logout", "Logout", "Customers")</li>
-                            </ul>
-                        }
-                        else if (Session["login"] != null)
-                        {
-                            <ul class="nav navbar-nav navbar-right">
-                                <li>@Html.ActionLink("Logout", "Logout", "Customers")</li>
-                            </ul>
-                        }
-                        else
-                        {
-                            <ul class="nav navbar-nav navbar-right">
-                                <li>@Html.ActionLink("Register", "Register", "Customers")</li>
-                                <li>@Html.ActionLink("Log in", "Login", "Customers")</li>
-                            </ul>
-                        }
+                        @Html.Partial("_LoginPartial")
                         <ul>
                             @*<li>
                                     <a href="#" class="title"><i class="fa fa-shopping-cart"></i>   <sup class="cart-quantity">1</sup></a>

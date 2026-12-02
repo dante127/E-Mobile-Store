@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
@@ -10,6 +10,7 @@ using EMobileStore.Models;
 
 namespace EMobileStore.Controllers
 {
+    [Authorize(Roles = AppRoles.Admin)]
     public class ProductsController : Controller
     {
         private ApplicationDbContext db = new ApplicationDbContext();

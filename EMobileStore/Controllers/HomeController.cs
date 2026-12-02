@@ -1,4 +1,4 @@
-﻿using EMobileStore.Models;
+using EMobileStore.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,13 +58,9 @@ namespace EMobileStore.Controllers
             }
             return -1;
         }
+        [Authorize]
         public ActionResult Cart(int id = 0)
         {
-            if (Session["login"] == null)
-            {
-                return RedirectToAction("Login", "Customers");
-            }
-
             if (Session["cart"] == null)
             {
                 List<Item> cart = new List<Item>();
@@ -97,6 +93,7 @@ namespace EMobileStore.Controllers
             return View();
         }
 
+        [Authorize]
         public ActionResult delete(int id)
         {
             List<Item> cart = (List<Item>)Session["cart"];
