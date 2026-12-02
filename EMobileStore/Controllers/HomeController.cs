@@ -10,8 +10,8 @@ namespace EMobileStore.Controllers
 {
     public class HomeController : Controller
     {
-        Products products = new Products();
-        ApplicationDbContext db = new ApplicationDbContext();
+        private readonly Products products = new Products();
+        private readonly ApplicationDbContext db = new ApplicationDbContext();
 
         public ActionResult Index()
         {
@@ -296,6 +296,17 @@ namespace EMobileStore.Controllers
         {
             ViewBag.pall = db.Products.Where(a => a.IdCat == 4).ToList();
             return View("ProductList");
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                products.Dispose();
+                db.Dispose();
+            }
+
+            base.Dispose(disposing);
         }
     }
 }

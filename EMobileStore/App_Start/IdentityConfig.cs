@@ -1,11 +1,18 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data.Entity;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Mail;
 using System.Security.Claims;
+using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using Microsoft.AspNet.Identity;
+using Newtonsoft.Json;
 using Microsoft.AspNet.Identity.EntityFramework;
 using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin;
@@ -16,19 +23,72 @@ namespace EMobileStore
 {
     public class EmailService : IIdentityMessageService
     {
-        public Task SendAsync(IdentityMessage message)
+        public async Task SendAsync(IdentityMessage message)
         {
-            // Plug in your email service here to send an email.
-            return Task.FromResult(0);
+            var host = ConfigurationManager.AppSettings["SmtpHost"];
+            var from = ConfigurationManager.AppSettings["SmtpFrom"];
+            if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(from))
+            {
+                Trace.TraceWarning("SMTP is not configured; email to {0} was not sent.", message.Destination);
+                return;
+            }
+
+            var port = 25;
+            int configuredPort;
+            if (int.TryParse(ConfigurationManager.AppSettings["SmtpPort"], out configuredPort))
+            {
+                port = configuredPort;
+            }
+
+            using (var client = new SmtpClient(host, port))
+            {
+                client.EnableSsl = string.Equals(
+                    ConfigurationManager.AppSettings["SmtpEnableSsl"],
+                    "true",
+                    StringComparison.OrdinalIgnoreCase);
+
+                var username = ConfigurationManager.AppSettings["SmtpUsername"];
+                if (!string.IsNullOrWhiteSpace(username))
+                {
+                    client.Credentials = new NetworkCredential(
+                        username,
+                        ConfigurationManager.AppSettings["SmtpPassword"]);
+                }
+
+                using (var mail = new MailMessage(from, message.Destination, message.Subject, message.Body))
+                {
+                    mail.IsBodyHtml = true;
+                    await client.SendMailAsync(mail);
+                }
+            }
         }
     }
 
     public class SmsService : IIdentityMessageService
     {
-        public Task SendAsync(IdentityMessage message)
+        public async Task SendAsync(IdentityMessage message)
         {
-            // Plug in your SMS service here to send a text message.
-            return Task.FromResult(0);
+            var webhookUrl = ConfigurationManager.AppSettings["SmsWebhookUrl"];
+            if (string.IsNullOrWhiteSpace(webhookUrl))
+            {
+                Trace.TraceWarning("SMS is not configured; message to {0} was not sent.", message.Destination);
+                return;
+            }
+
+            using (var client = new HttpClient())
+            {
+                var payload = JsonConvert.SerializeObject(new
+                {
+                    to = message.Destination,
+                    text = message.Body
+                });
+
+                using (var content = new StringContent(payload, Encoding.UTF8, "application/json"))
+                {
+                    var response = await client.PostAsync(webhookUrl, content);
+                    response.EnsureSuccessStatusCode();
+                }
+            }
         }
     }
 
