@@ -11,8 +11,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install .NET Framework 4.5.2 Developer Pack
-        run: choco install netfx-4.5.2-devpack -y --no-progress
+      - name: Verify .NET Framework 4.8
+        shell: pwsh
+        run: |
+          $release = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full').Release
+          if ($release -lt 528040) { throw ".NET Framework 4.8 or later is required." }
 
       - name: Set up NuGet
         uses: NuGet/setup-nuget@v2

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.Entity;
-using System.Diagnostics;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -25,34 +24,41 @@ namespace EMobileStore
     {
         public async Task SendAsync(IdentityMessage message)
         {
-            var host = ConfigurationManager.AppSettings["SmtpHost"];
-            var from = ConfigurationManager.AppSettings["SmtpFrom"];
+            var host = Environment.GetEnvironmentVariable("EMOBILESTORE_SMTP_HOST")
+                ?? ConfigurationManager.AppSettings["SmtpHost"];
+            var from = Environment.GetEnvironmentVariable("EMOBILESTORE_SMTP_FROM")
+                ?? ConfigurationManager.AppSettings["SmtpFrom"];
             if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(from))
             {
-                Trace.TraceWarning("SMTP is not configured; email to {0} was not sent.", message.Destination);
+                AppDiagnostics.Warning("SMTP is not configured; an email was not sent.");
                 return;
             }
 
             var port = 25;
             int configuredPort;
-            if (int.TryParse(ConfigurationManager.AppSettings["SmtpPort"], out configuredPort))
+            var portValue = Environment.GetEnvironmentVariable("EMOBILESTORE_SMTP_PORT")
+                ?? ConfigurationManager.AppSettings["SmtpPort"];
+            if (int.TryParse(portValue, out configuredPort))
             {
                 port = configuredPort;
             }
 
             using (var client = new SmtpClient(host, port))
             {
+                var enableSsl = Environment.GetEnvironmentVariable("EMOBILESTORE_SMTP_ENABLE_SSL")
+                    ?? ConfigurationManager.AppSettings["SmtpEnableSsl"];
                 client.EnableSsl = string.Equals(
-                    ConfigurationManager.AppSettings["SmtpEnableSsl"],
+                    enableSsl,
                     "true",
                     StringComparison.OrdinalIgnoreCase);
 
-                var username = ConfigurationManager.AppSettings["SmtpUsername"];
+                var username = Environment.GetEnvironmentVariable("EMOBILESTORE_SMTP_USERNAME")
+                    ?? ConfigurationManager.AppSettings["SmtpUsername"];
                 if (!string.IsNullOrWhiteSpace(username))
                 {
-                    client.Credentials = new NetworkCredential(
-                        username,
-                        ConfigurationManager.AppSettings["SmtpPassword"]);
+                    var password = Environment.GetEnvironmentVariable("EMOBILESTORE_SMTP_PASSWORD")
+                        ?? ConfigurationManager.AppSettings["SmtpPassword"];
+                    client.Credentials = new NetworkCredential(username, password);
                 }
 
                 using (var mail = new MailMessage(from, message.Destination, message.Subject, message.Body))
@@ -68,10 +74,11 @@ namespace EMobileStore
     {
         public async Task SendAsync(IdentityMessage message)
         {
-            var webhookUrl = ConfigurationManager.AppSettings["SmsWebhookUrl"];
+            var webhookUrl = Environment.GetEnvironmentVariable("EMOBILESTORE_SMS_WEBHOOK_URL")
+                ?? ConfigurationManager.AppSettings["SmsWebhookUrl"];
             if (string.IsNullOrWhiteSpace(webhookUrl))
             {
-                Trace.TraceWarning("SMS is not configured; message to {0} was not sent.", message.Destination);
+                AppDiagnostics.Warning("SMS is not configured; a text message was not sent.");
                 return;
             }
 

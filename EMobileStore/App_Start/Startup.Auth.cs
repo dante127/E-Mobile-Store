@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Configuration;
 using Microsoft.AspNet.Identity;
 using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin;
@@ -22,10 +23,21 @@ namespace EMobileStore
             // Enable the application to use a cookie to store information for the signed in user
             // and to use a cookie to temporarily store information about a user logging in with a third party login provider
             // Configure the sign in cookie
+            var requireHttps = string.Equals(
+                ConfigurationManager.AppSettings["RequireHttps"],
+                "true",
+                StringComparison.OrdinalIgnoreCase);
+
             app.UseCookieAuthentication(new CookieAuthenticationOptions
             {
                 AuthenticationType = DefaultAuthenticationTypes.ApplicationCookie,
                 LoginPath = new PathString("/Account/Login"),
+                CookieHttpOnly = true,
+                CookieSecure = requireHttps
+                    ? CookieSecureOption.Always
+                    : CookieSecureOption.SameAsRequest,
+                ExpireTimeSpan = TimeSpan.FromHours(8),
+                SlidingExpiration = true,
                 Provider = new CookieAuthenticationProvider
                 {
                     // Enables the application to validate the security stamp when the user logs in.

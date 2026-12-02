@@ -21,8 +21,17 @@ namespace EMobileStore.Models
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext()
-            : base("DefaultConnection", throwIfV1Schema: false)
+            : base(GetConnectionString(), throwIfV1Schema: false)
         {
+        }
+
+        private static string GetConnectionString()
+        {
+            var environmentValue =
+                Environment.GetEnvironmentVariable("EMOBILESTORE_CONNECTION_STRING");
+            return string.IsNullOrWhiteSpace(environmentValue)
+                ? "DefaultConnection"
+                : environmentValue;
         }
 
         public DbSet<Customer> Customers { get; set; }
