@@ -68,7 +68,10 @@ site receives requests.
 ## Database migrations
 
 The EF model uses automatic migrations (`Migrations/Configuration.cs`) rather
-than a hand-authored initial baseline.
+than a hand-authored initial baseline. Before changing a non-empty database,
+follow [`docs/database-upgrade-rehearsal.md`](docs/database-upgrade-rehearsal.md)
+against an isolated restore; this repository does not include a customer DB
+on which a live rehearsal can be performed.
 
 - **Development:** `AutoMigrateDatabase=true` uses
   `MigrateDatabaseToLatestVersion`. A new database is created and seeded on
