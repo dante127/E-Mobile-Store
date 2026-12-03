@@ -228,7 +228,9 @@ template is next refreshed.
 
 ## Security and operational notes
 
-- Product administration (`/Products`) requires the `Admin` role.
+- Product administration (`/Products`) requires the `Admin` role. Category
+  navigation and category filtering are read from the `Categories` table; the
+  low/high price boundary is set by `Catalog.LowPriceMaximum` in `Web.config`.
 - Cart, checkout, and rating endpoints require authentication and anti-forgery
   tokens.
 - Checkout re-reads prices from the database and never collects raw card

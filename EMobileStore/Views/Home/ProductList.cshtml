@@ -1,6 +1,6 @@
 
 @{
-    ViewBag.Title = "ProductList";
+    ViewBag.Title = ViewBag.Title ?? "ProductList";
 }
 
 <html>
@@ -14,36 +14,13 @@
                     <!-- sidenav-section -->
                     <div id='cssmenu'>
                         <ul>
-                            <li class=''>
-                                <a href='@Url.Action("Apple","Home")'>Apple</a>
-                                <ul>
-                                    <li><a href='#'>Smart Phones</a></li>
-                                    <li><a href='#'>Cell Phones</a></li>
-                                    <li class='last'><a href='#'>Android Phones</a></li>
-                                </ul>
-                            </li>
-                            <li class=''>
-                                <a href='@Url.Action("Sam","Home")'>Samsung</a>
-
-                            </li>
-                            <li class=''>
-                                <a href='@Url.Action("Haw","Home")'>Hawawi</a>
-                            </li>
-                            <li class=''>
-                                <a href='@Url.Action("Acc","Home")'>accessories</a>
-
-                            </li>
-
+                            @Html.Action("CategoryNavigation", "Home")
                             <li>
-                                <a href='@Url.Action("Lowprice","Home")'> Low Price</a>
+                                <a href='@Url.Action("Lowprice", "Home")'>Up to @ViewBag.LowPriceMaximum</a>
                             </li>
-
                             <li>
-                                <a href='@Url.Action("Hightprice","Home")'> High Price</a>
+                                <a href='@Url.Action("Hightprice", "Home")'>Above @ViewBag.LowPriceMaximum</a>
                             </li>
-
-
-
                         </ul>
                     </div>
                     <!-- /.sidenav-section -->

@@ -5,6 +5,19 @@ using System.Web;
 
 namespace EMobileStore.Models
 {
+    public static class CatalogPriceBands
+    {
+        public static IQueryable<Product> LowPrice(IQueryable<Product> products, decimal maximum)
+        {
+            return products.Where(product => product.price <= maximum);
+        }
+
+        public static IQueryable<Product> HighPrice(IQueryable<Product> products, decimal maximum)
+        {
+            return products.Where(product => product.price > maximum);
+        }
+    }
+
     public class Products : IDisposable
     {
         private readonly ApplicationDbContext db = new ApplicationDbContext();

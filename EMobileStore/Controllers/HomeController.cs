@@ -2,6 +2,8 @@ using EMobileStore.Models;
 using Microsoft.AspNet.Identity;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Globalization;
 using System.Data;
 using System.Linq;
 using System.Web;
@@ -17,8 +19,8 @@ namespace EMobileStore.Controllers
         public ActionResult Index()
         {
             ViewBag.pro = products.fromup(2);
-            ViewBag.last = products.LastProduct(6).Where(s => s.IdCat != 4).ToList();
-            ViewBag.acc = db.Products.Where(s => s.IdCat == 4).Take(4);
+            ViewBag.last = products.LastProduct(6);
+            ViewBag.featured = products.LastProduct(4);
             return View();
         }
 
@@ -35,7 +37,50 @@ namespace EMobileStore.Controllers
         public ActionResult ProductList()
         {
             ViewBag.pall = products.FindAll();
+            SetPriceBandViewData();
             return View();
+        }
+
+        [ChildActionOnly]
+        public ActionResult CategoryNavigation()
+        {
+            return PartialView("_CategoryNavigation", db.Categories.OrderBy(category => category.Name).ToList());
+        }
+
+        public ActionResult Category(int id)
+        {
+            var category = db.Categories.Find(id);
+            if (category == null)
+            {
+                return HttpNotFound();
+            }
+
+            ViewBag.Title = category.Name;
+            ViewBag.pall = db.Products.Where(product => product.IdCat == id).ToList();
+            SetPriceBandViewData();
+            return View("ProductList");
+        }
+
+        private decimal LowPriceMaximum
+        {
+            get
+            {
+                decimal maximum;
+                var value = ConfigurationManager.AppSettings["Catalog.LowPriceMaximum"];
+                if (!decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out maximum)
+                    || maximum < 0m)
+                {
+                    throw new ConfigurationErrorsException(
+                        "Catalog.LowPriceMaximum must be a non-negative decimal value.");
+                }
+
+                return maximum;
+            }
+        }
+
+        private void SetPriceBandViewData()
+        {
+            ViewBag.LowPriceMaximum = LowPriceMaximum;
         }
 
         public ActionResult ProductSingle(int id)
@@ -294,27 +339,19 @@ namespace EMobileStore.Controllers
             return View();
         }
 
-        public ActionResult Apple()
-        {
-            ViewBag.pall = db.Products.Where(a => a.IdCat == 1).ToList();
-            return View("ProductList");
-        }
-
-        public ActionResult Sam()
-        {
-            ViewBag.pall = db.Products.Where(a => a.IdCat == 2).ToList();
-            return View("ProductList");
-        }
-
         public ActionResult Lowprice()
         {
-            ViewBag.pall = db.Products.Where(s => s.price <= 800m).ToList();
+            var maximum = LowPriceMaximum;
+            ViewBag.pall = CatalogPriceBands.LowPrice(db.Products, maximum).ToList();
+            SetPriceBandViewData();
             return View("ProductList");
         }
 
         public ActionResult Hightprice()
         {
-            ViewBag.pall = db.Products.Where(s => s.price > 800m).ToList();
+            var maximum = LowPriceMaximum;
+            ViewBag.pall = CatalogPriceBands.HighPrice(db.Products, maximum).ToList();
+            SetPriceBandViewData();
             return View("ProductList");
         }
 
@@ -358,18 +395,6 @@ namespace EMobileStore.Controllers
 
             TempData["rate"] = "Thanks for rating";
             return RedirectToAction("ProductSingle", new { id });
-        }
-
-        public ActionResult Haw()
-        {
-            ViewBag.pall = db.Products.Where(a => a.IdCat == 3).ToList();
-            return View("ProductList");
-        }
-
-        public ActionResult Acc()
-        {
-            ViewBag.pall = db.Products.Where(a => a.IdCat == 4).ToList();
-            return View("ProductList");
         }
 
         protected override void Dispose(bool disposing)

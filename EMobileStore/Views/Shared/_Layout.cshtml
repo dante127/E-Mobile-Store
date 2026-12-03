@@ -105,21 +105,7 @@
                                     <ul>
                                         <li><a href="@Url.Action("productlist","home")">Mobile List</a></li>
 
-                                        <li class=''>
-                                            <a href='@Url.Action("Apple","Home")'>Apple</a>
-                                           
-                                        </li>
-                                        <li class=''>
-                                            <a href='@Url.Action("Sam","Home")'>Samsung</a>
-
-                                        </li>
-                                        <li class=''>
-                                            <a href='@Url.Action("Haw","Home")'>Hawawi</a>
-                                        </li>
-                                        <li class=''>
-                                            <a href='@Url.Action("Acc","Home")'>accessories</a>
-
-                                        </li>
+                                        @Html.Action("CategoryNavigation", "Home")
 
                                     </ul>
                                 </li>

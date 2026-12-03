@@ -54,6 +54,7 @@
     <Compile Include="PublicUrlFactoryTests.cs" />
     <Compile Include="CheckoutViewModelTests.cs" />
     <Compile Include="LegacyCustomerProfileMigrationTests.cs" />
+    <Compile Include="CatalogPriceBandsTests.cs" />
     <Compile Include="AuthorizationAttributeTests.cs" />
     <Compile Include="HomeControllerCartTests.cs" />
   </ItemGroup>
