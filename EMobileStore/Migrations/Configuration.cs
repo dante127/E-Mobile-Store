@@ -14,6 +14,12 @@ namespace EMobileStore.Migrations
 
         protected override void Seed(ApplicationDbContext context)
         {
+            // Legacy Customer.Password values are plaintext and are never used
+            // for authentication. Clear every existing value as part of the
+            // identity/data migration, including accounts that never return.
+            context.Database.ExecuteSqlCommand(
+                "UPDATE dbo.Customers SET Password = NULL WHERE Password IS NOT NULL");
+
             // Categories are matched by name so existing rows are not
             // duplicated when migrations run. On an empty database these
             // receive identities 1-4, which the storefront category routes use.

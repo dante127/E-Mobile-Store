@@ -75,11 +75,14 @@ Update-Database -Script -Verbose
 
 Review the generated script before applying it. Confirm it includes the
 `Products.price` and `Orders.Payment` conversions to `decimal(18,2)`, the
-`ProductRatings` table plus its unique `(ProductId, UserId)` index, and nullable
-shipping/order-group columns added to `Orders` for older order rows. Check the
-script for unintended table/column drops, unexpected data loss, or changes to
-other legacy columns. Do not continue if the output does not match the model
-or if the SQL targets a database other than the restored copy.
+`ProductRatings` table plus its unique `(ProductId, UserId)` index, nullable
+shipping/order-group columns added to `Orders` for older order rows, and the
+`DisplayName` column added to `AspNetUsers`. Check the script for unintended
+table/column drops, unexpected data loss, or changes to other legacy columns.
+The legacy-password purge is issued by `Configuration.Seed` during
+`Update-Database`; review that code separately and verify its result after the
+update. Do not continue if the output does not match the model or if the SQL
+targets a database other than the restored copy.
 
 ## 4. Apply to the restored copy and verify
 
@@ -103,10 +106,15 @@ SELECT name, is_unique
 FROM sys.indexes
 WHERE object_id = OBJECT_ID(N'dbo.ProductRatings')
   AND name = N'IX_ProductRating_Product_User';
+
+SELECT COUNT(*) AS LegacyPlaintextPasswordCount
+FROM dbo.Customers
+WHERE Password IS NOT NULL;
 ```
 
 Expected: both money columns are `decimal` with precision `18` and scale `2`;
-`ProductRatingsTableId` is non-null; and the named rating index is unique.
+`ProductRatingsTableId` is non-null; the named rating index is unique; and
+`LegacyPlaintextPasswordCount` is zero.
 Confirm row counts, catalog prices, and order totals against the saved pre-upgrade
 results. Run the application and the NUnit tests against the restored copy,
 including a price update and a rating insert/update. Record any data deltas.

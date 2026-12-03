@@ -73,6 +73,15 @@ namespace EMobileStore.Controllers
                 return View(model);
             }
 
+            // Do not let an unverified email establish a session. Keep the
+            // response generic so account existence/confirmation is not exposed.
+            var user = await UserManager.FindByNameAsync(model.Email);
+            if (user != null && !user.EmailConfirmed)
+            {
+                ModelState.AddModelError("", "Invalid login attempt.");
+                return View(model);
+            }
+
             // Count login failures towards account lockout.
             var result = await SignInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, shouldLockout: true);
             switch (result)
@@ -154,30 +163,53 @@ namespace EMobileStore.Controllers
                 var result = await UserManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-                    await SignInManager.SignInAsync(user, isPersistent:false, rememberBrowser:false);
-
                     try
                     {
-                        var code = await UserManager.GenerateEmailConfirmationTokenAsync(user.Id);
-                        var callbackUrl = HttpUtility.HtmlAttributeEncode(PublicUrlFactory.Action(
-                            Url,
-                            "ConfirmEmail",
-                            "Account",
-                            new { userId = user.Id, code = code }));
-                        await UserManager.SendEmailAsync(user.Id, "Confirm your account", "Please confirm your account by clicking <a href=\"" + callbackUrl + "\">here</a>");
+                        await SendConfirmationEmail(user);
                     }
                     catch (Exception ex)
                     {
-                        System.Diagnostics.Trace.TraceError("Could not send confirmation email: {0}", ex);
+                        AppDiagnostics.Error("Could not send account confirmation email.", ex);
                     }
 
-                    return RedirectToAction("Index", "Home");
+                    return RedirectToAction("RegisterConfirmation");
                 }
                 AddErrors(result);
             }
 
             // If we got this far, something failed, redisplay form
             return View(model);
+        }
+
+        [AllowAnonymous]
+        public ActionResult RegisterConfirmation()
+        {
+            return View(new ResendConfirmationViewModel());
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> ResendConfirmation(ResendConfirmationViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await UserManager.FindByNameAsync(model.Email);
+                if (user != null && !user.EmailConfirmed)
+                {
+                    try
+                    {
+                        await SendConfirmationEmail(user);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppDiagnostics.Error("Could not resend account confirmation email.", ex);
+                    }
+                }
+            }
+
+            // Always show the same page regardless of whether a user exists.
+            return View("RegisterConfirmation", model);
         }
 
         //
@@ -189,8 +221,61 @@ namespace EMobileStore.Controllers
             {
                 return View("Error");
             }
+
             var result = await UserManager.ConfirmEmailAsync(userId, code);
+            if (result.Succeeded)
+            {
+                MigrateConfirmedLegacyCustomer(userId);
+            }
+
             return View(result.Succeeded ? "ConfirmEmail" : "Error");
+        }
+
+        private async Task SendConfirmationEmail(ApplicationUser user)
+        {
+            var code = await UserManager.GenerateEmailConfirmationTokenAsync(user.Id);
+            var callbackUrl = HttpUtility.HtmlAttributeEncode(PublicUrlFactory.Action(
+                Url,
+                "ConfirmEmail",
+                "Account",
+                new { userId = user.Id, code = code }));
+            await UserManager.SendEmailAsync(
+                user.Id,
+                "Confirm your account",
+                "Please confirm your account by clicking <a href=\"" + callbackUrl + "\">here</a>");
+        }
+
+        private static void MigrateConfirmedLegacyCustomer(string userId)
+        {
+            try
+            {
+                using (var db = new ApplicationDbContext())
+                {
+                    var user = db.Users.Find(userId);
+                    if (user == null || string.IsNullOrWhiteSpace(user.Email))
+                    {
+                        return;
+                    }
+
+                    var normalizedEmail = user.Email.Trim().ToUpperInvariant();
+                    var legacyCustomer = db.Customers.FirstOrDefault(customer =>
+                        customer.Email != null
+                        && customer.Email.Trim().ToUpper() == normalizedEmail);
+                    if (legacyCustomer == null)
+                    {
+                        return;
+                    }
+
+                    LegacyCustomerProfileMigration.Apply(user, legacyCustomer);
+                    db.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                AppDiagnostics.Error(
+                    "The account email was confirmed, but the matching legacy customer profile was not migrated.",
+                    ex);
+            }
         }
 
         //

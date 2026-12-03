@@ -176,6 +176,7 @@
     <Compile Include="App_Start\IdentityConfig.cs" />
     <Compile Include="App_Start\PublicUrlFactory.cs" />
     <Compile Include="App_Start\IdentitySeed.cs" />
+    <Compile Include="App_Start\LegacyCustomerProfileMigration.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
@@ -263,6 +264,7 @@
     <Content Include="Views\Products\Index.cshtml" />
     <Content Include="Views\Home\CheckForm.cshtml" />
     <Content Include="Views\Home\OrderConfirmation.cshtml" />
+    <Content Include="Views\Account\RegisterConfirmation.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

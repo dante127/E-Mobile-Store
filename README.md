@@ -237,9 +237,14 @@ template is next refreshed.
   shipment. There is no payment gateway integration.
 - Security headers include `X-Content-Type-Options`, `X-Frame-Options`, and
   `Referrer-Policy`; release publishing also enables HSTS.
-- The legacy `Customer.Password` column is retained only so old databases
-  remain readable; it is no longer used for authentication. Remove it in a
-  future migration after confirming no legacy data is needed.
+- Legacy `Customer.Password` values are plaintext: they are never accepted for
+  authentication and are cleared for all customers by the EF migration seed.
+  Returning legacy customers must create an ASP.NET Identity account with a new
+  password and confirm control of the matching email before password login is
+  allowed; only then are non-empty legacy name/phone fields copied without
+  overwriting current Identity profile
+  values. SMTP must be configured for confirmation mail delivery. Legacy orders
+  and customer rows are retained, but old credentials are not recoverable.
 - Checkout validates and decrements available stock transactionally, captures
   shipping details, and uses decimal money columns. It is still a demonstration
   flow: orders are not paid or fulfilled until a payment provider and shipment
