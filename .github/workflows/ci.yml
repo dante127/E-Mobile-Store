@@ -58,6 +58,8 @@ jobs:
           $exitCode = $LASTEXITCODE
           $output | ForEach-Object { Write-Host $_ }
           if ($exitCode -ne 0) {
-            $output | ForEach-Object { Write-Output "::error::$($_)" }
+            $output | Where-Object { "$_" -match '(?i)(error|failure|failed|exception|not found|could not|unable|assert|invalid|test count|result:)' } | ForEach-Object {
+              Write-Output "::error::$($_)"
+            }
             exit $exitCode
           }
