@@ -33,5 +33,20 @@ namespace EMobileStore.Tests
             Assert.AreEqual(0, cart.ItemCount);
             Assert.AreEqual(0, cart.Subtotal, 0.001);
         }
+
+        [Test]
+        public void HasSufficientStock_RequiresPositiveQuantityWithinAvailableStock()
+        {
+            var cart = new CartViewModel();
+            cart.Items.Add(new CartItemViewModel { Quantity = 2, AvailableQuantity = 2 });
+
+            Assert.IsTrue(cart.HasSufficientStock);
+
+            cart.Items[0].Quantity = 3;
+            Assert.IsFalse(cart.HasSufficientStock);
+
+            cart.Items[0].Quantity = 0;
+            Assert.IsFalse(cart.HasSufficientStock);
+        }
     }
 }

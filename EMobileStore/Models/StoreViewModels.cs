@@ -11,6 +11,7 @@ namespace EMobileStore.Models
         public string Photo { get; set; }
         public double UnitPrice { get; set; }
         public int Quantity { get; set; }
+        public int AvailableQuantity { get; set; }
 
         public double LineTotal
         {
@@ -35,6 +36,11 @@ namespace EMobileStore.Models
         public double Subtotal
         {
             get { return Items.Sum(i => i.LineTotal); }
+        }
+
+        public bool HasSufficientStock
+        {
+            get { return Items.All(i => i.Quantity > 0 && i.Quantity <= i.AvailableQuantity); }
         }
     }
 

@@ -152,7 +152,8 @@ namespace EMobileStore.Controllers
                     Name = product.Name,
                     Photo = product.Photo,
                     UnitPrice = product.price ?? 0,
-                    Quantity = item.quantitiy
+                    Quantity = item.quantitiy,
+                    AvailableQuantity = product.quatity ?? 0
                 });
             }
 
@@ -223,16 +224,38 @@ namespace EMobileStore.Controllers
                     return View("CheckForm", model);
                 }
 
+                var unavailableItem = cart.HasSufficientStock
+                    ? null
+                    : cart.Items.FirstOrDefault(item =>
+                        item.Quantity <= 0 || item.Quantity > item.AvailableQuantity);
+                if (unavailableItem != null)
+                {
+                    ModelState.AddModelError(
+                        "",
+                        "Only " + unavailableItem.AvailableQuantity + " unit(s) of "
+                            + unavailableItem.Name + " are currently available. Please update your cart.");
+                    SaveCheckoutPriceSnapshot(cart);
+                    ViewBag.Cart = cart;
+                    return View("CheckForm", model);
+                }
+
+                var productIds = cart.Items.Select(item => item.ProductId).ToList();
+                var productsById = db.Products
+                    .Where(product => productIds.Contains(product.ProductId))
+                    .ToDictionary(product => product.ProductId);
+
                 foreach (var item in cart.Items)
                 {
+                    var product = productsById[item.ProductId];
                     var lineTotal = item.UnitPrice * item.Quantity;
+                    product.quatity = (product.quatity ?? 0) - item.Quantity;
                     db.Orders.Add(new Order
                     {
                         Name = model.Name,
                         CreationDate = DateTime.UtcNow,
                         Payment = lineTotal,
                         username = username,
-                        Product_fk = item.ProductId
+                        Product_fk = product.ProductId
                     });
 
                     total += lineTotal;

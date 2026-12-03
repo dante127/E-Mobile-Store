@@ -232,6 +232,7 @@ template is next refreshed.
 - The legacy `Customer.Password` column is retained only so old databases
   remain readable; it is no longer used for authentication. Remove it in a
   future migration after confirming no legacy data is needed.
-- The current order model does not capture shipping addresses, decrement
-  stock, or use a decimal money type. Treat it as a demonstration checkout
-  until those business requirements are implemented.
+- Checkout validates and decrements available stock transactionally, but the
+  current order model does not capture shipping addresses and still uses a
+  floating-point money type. Treat it as a demonstration checkout until those
+  business requirements are implemented.

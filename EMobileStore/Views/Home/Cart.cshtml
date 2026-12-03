@@ -41,7 +41,10 @@
                                                     <span><a href="@Url.Action("ProductSingle", "Home", new { id = item.ProductId })">@item.Name</a></span>
                                                 </td>
                                                 <td>@item.UnitPrice</td>
-                                                <td>@item.Quantity</td>
+                                                <td>
+                                                    @item.Quantity
+                                                    <small class="text-muted">(@item.AvailableQuantity available)</small>
+                                                </td>
                                                 <td>@item.LineTotal</td>
                                                 <td>
                                                     @using (Html.BeginForm("RemoveFromCart", "Home", new { id = item.ProductId }, FormMethod.Post))
