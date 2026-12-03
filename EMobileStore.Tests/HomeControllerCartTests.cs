@@ -4,7 +4,6 @@ using System.Web.Mvc;
 using System.Web.Routing;
 using EMobileStore.Controllers;
 using EMobileStore.Models;
-using Moq;
 using NUnit.Framework;
 
 namespace EMobileStore.Tests
@@ -69,19 +68,46 @@ namespace EMobileStore.Tests
 
         private static HomeController CreateController(List<Item> cart)
         {
-            var session = new Mock<HttpSessionStateBase>();
-            session.Setup(s => s["cart"]).Returns(cart);
-
-            var httpContext = new Mock<HttpContextBase>();
-            httpContext.Setup(c => c.Session).Returns(session.Object);
+            var session = new FakeSession();
+            session["cart"] = cart;
 
             var controller = new HomeController();
             controller.ControllerContext = new ControllerContext(
-                httpContext.Object,
+                new FakeHttpContext(session),
                 new RouteData(),
                 controller);
 
             return controller;
+        }
+
+        private sealed class FakeSession : HttpSessionStateBase
+        {
+            private readonly Dictionary<string, object> values = new Dictionary<string, object>();
+
+            public override object this[string name]
+            {
+                get
+                {
+                    object value;
+                    return values.TryGetValue(name, out value) ? value : null;
+                }
+                set { values[name] = value; }
+            }
+        }
+
+        private sealed class FakeHttpContext : HttpContextBase
+        {
+            private readonly HttpSessionStateBase session;
+
+            public FakeHttpContext(HttpSessionStateBase session)
+            {
+                this.session = session;
+            }
+
+            public override HttpSessionStateBase Session
+            {
+                get { return session; }
+            }
         }
     }
 }
