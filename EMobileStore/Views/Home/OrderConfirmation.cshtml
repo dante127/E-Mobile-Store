@@ -7,10 +7,15 @@
         <div class="box">
             <div class="box-body">
                 <h2>Thank you</h2>
-                <p>Your order has been placed.</p>
                 @if (ViewBag.Count != null)
                 {
+                    <p>Your demo order has been recorded. No payment was collected and no shipment has been arranged.</p>
+                    <p>Reference: @ViewBag.OrderGroupId</p>
                     <p>@ViewBag.Count item(s), total @ViewBag.Total.</p>
+                }
+                else
+                {
+                    <p>There is no recent order to display.</p>
                 }
                 <a href="@Url.Action("ProductList", "Home")" class="btn btn-primary">Continue shopping</a>
             </div>

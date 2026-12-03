@@ -194,6 +194,7 @@ namespace EMobileStore.Controllers
             var username = User.Identity.Name;
             var total = 0m;
             var count = 0;
+            var orderGroupId = Guid.NewGuid();
 
             // Hold a serializable read while rechecking the catalog and writing
             // the order so another transaction cannot change prices in between.
@@ -248,6 +249,12 @@ namespace EMobileStore.Controllers
                     db.Orders.Add(new Order
                     {
                         Name = model.Name,
+                        OrderGroupId = orderGroupId,
+                        ShippingAddress = model.ShippingAddress,
+                        ShippingCity = model.ShippingCity,
+                        ShippingRegion = model.ShippingRegion,
+                        ShippingPostalCode = model.ShippingPostalCode,
+                        ShippingCountryCode = model.ShippingCountryCode.ToUpperInvariant(),
                         CreationDate = DateTime.UtcNow,
                         Payment = lineTotal,
                         username = username,
@@ -274,6 +281,7 @@ namespace EMobileStore.Controllers
             Session.Remove("checkoutPriceSnapshot");
             TempData["OrderTotal"] = total;
             TempData["OrderCount"] = count;
+            TempData["OrderGroupId"] = orderGroupId;
             return RedirectToAction("OrderConfirmation");
         }
 
@@ -282,6 +290,7 @@ namespace EMobileStore.Controllers
         {
             ViewBag.Total = TempData["OrderTotal"];
             ViewBag.Count = TempData["OrderCount"];
+            ViewBag.OrderGroupId = TempData["OrderGroupId"];
             return View();
         }
 

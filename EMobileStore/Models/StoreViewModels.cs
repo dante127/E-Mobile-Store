@@ -68,5 +68,30 @@ namespace EMobileStore.Models
         [StringLength(100)]
         [Display(Name = "Full name")]
         public string Name { get; set; }
+
+        [Required]
+        [StringLength(200)]
+        [Display(Name = "Street address")]
+        public string ShippingAddress { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        [Display(Name = "City or locality")]
+        public string ShippingCity { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        [Display(Name = "State, province, or region")]
+        public string ShippingRegion { get; set; }
+
+        [Required]
+        [StringLength(20)]
+        [Display(Name = "Postal code")]
+        public string ShippingPostalCode { get; set; }
+
+        [Required]
+        [RegularExpression("^[A-Za-z]{2}$", ErrorMessage = "Enter a two-letter ISO country code.")]
+        [Display(Name = "Country code (ISO alpha-2)")]
+        public string ShippingCountryCode { get; set; }
     }
 }

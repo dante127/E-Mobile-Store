@@ -232,13 +232,15 @@ template is next refreshed.
 - Cart, checkout, and rating endpoints require authentication and anti-forgery
   tokens.
 - Checkout re-reads prices from the database and never collects raw card
-  details. There is no payment gateway integration.
+  details. Checkout captures a shipping name/address and groups line records under
+  one order reference, but it does not charge a payment method or arrange
+  shipment. There is no payment gateway integration.
 - Security headers include `X-Content-Type-Options`, `X-Frame-Options`, and
   `Referrer-Policy`; release publishing also enables HSTS.
 - The legacy `Customer.Password` column is retained only so old databases
   remain readable; it is no longer used for authentication. Remove it in a
   future migration after confirming no legacy data is needed.
-- Checkout validates and decrements available stock transactionally and uses
-  decimal money columns, but the current order model does not capture shipping
-  addresses. Treat it as a demonstration checkout until the remaining business
-  requirements are implemented.
+- Checkout validates and decrements available stock transactionally, captures
+  shipping details, and uses decimal money columns. It is still a demonstration
+  flow: orders are not paid or fulfilled until a payment provider and shipment
+  process are selected and integrated.

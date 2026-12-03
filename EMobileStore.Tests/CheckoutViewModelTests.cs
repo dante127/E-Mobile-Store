@@ -24,9 +24,17 @@ namespace EMobileStore.Tests
         }
 
         [Test]
-        public void ValidName_PassesValidation()
+        public void ValidShippingDetails_PassValidation()
         {
-            var model = new CheckoutViewModel { Name = "Test Customer" };
+            var model = new CheckoutViewModel
+            {
+                Name = "Test Customer",
+                ShippingAddress = "1 Store Street",
+                ShippingCity = "Sydney",
+                ShippingRegion = "NSW",
+                ShippingPostalCode = "2000",
+                ShippingCountryCode = "AU"
+            };
             var results = new List<ValidationResult>();
 
             var isValid = Validator.TryValidateObject(
@@ -36,6 +44,29 @@ namespace EMobileStore.Tests
                 validateAllProperties: true);
 
             Assert.IsTrue(isValid);
+        }
+
+        [Test]
+        public void CountryCode_MustBeTwoLetters()
+        {
+            var model = new CheckoutViewModel
+            {
+                Name = "Test Customer",
+                ShippingAddress = "1 Store Street",
+                ShippingCity = "Sydney",
+                ShippingRegion = "NSW",
+                ShippingPostalCode = "2000",
+                ShippingCountryCode = "AUS"
+            };
+            var results = new List<ValidationResult>();
+
+            var isValid = Validator.TryValidateObject(
+                model,
+                new ValidationContext(model),
+                results,
+                validateAllProperties: true);
+
+            Assert.IsFalse(isValid);
         }
     }
 }

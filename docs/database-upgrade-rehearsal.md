@@ -74,8 +74,9 @@ Update-Database -Script -Verbose
 ```
 
 Review the generated script before applying it. Confirm it includes the
-`Products.price` and `Orders.Payment` conversions to `decimal(18,2)`, and the
-`ProductRatings` table plus its unique `(ProductId, UserId)` index. Check the
+`Products.price` and `Orders.Payment` conversions to `decimal(18,2)`, the
+`ProductRatings` table plus its unique `(ProductId, UserId)` index, and nullable
+shipping/order-group columns added to `Orders` for older order rows. Check the
 script for unintended table/column drops, unexpected data loss, or changes to
 other legacy columns. Do not continue if the output does not match the model
 or if the SQL targets a database other than the restored copy.
