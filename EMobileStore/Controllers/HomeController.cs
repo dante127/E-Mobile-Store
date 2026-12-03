@@ -2,6 +2,7 @@ using EMobileStore.Models;
 using Microsoft.AspNet.Identity;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
@@ -120,24 +121,58 @@ namespace EMobileStore.Controllers
         private CartViewModel BuildCartViewModel(IEnumerable<Item> cart)
         {
             var model = new CartViewModel();
-            foreach (var item in cart)
+            var sessionItems = cart.Where(item => item.prodcut != null).ToList();
+            var productIds = sessionItems
+                .Select(item => item.prodcut.ProductId)
+                .Distinct()
+                .ToList();
+            if (!productIds.Any())
             {
-                if (item.prodcut == null)
+                return model;
+            }
+
+            // Session stores only the cart identity/quantity. Product names,
+            // images, and prices are re-read so stale session objects cannot
+            // determine what the customer sees or pays.
+            var productsById = db.Products
+                .Where(product => productIds.Contains(product.ProductId))
+                .ToDictionary(product => product.ProductId);
+
+            foreach (var item in sessionItems)
+            {
+                Product product;
+                if (!productsById.TryGetValue(item.prodcut.ProductId, out product))
                 {
                     continue;
                 }
 
                 model.Items.Add(new CartItemViewModel
                 {
-                    ProductId = item.prodcut.ProductId,
-                    Name = item.prodcut.Name,
-                    Photo = item.prodcut.Photo,
-                    UnitPrice = item.prodcut.price ?? 0,
+                    ProductId = product.ProductId,
+                    Name = product.Name,
+                    Photo = product.Photo,
+                    UnitPrice = product.price ?? 0,
                     Quantity = item.quantitiy
                 });
             }
 
             return model;
+        }
+
+        private void SaveCheckoutPriceSnapshot(CartViewModel cart)
+        {
+            Session["checkoutPriceSnapshot"] = cart.Items.ToDictionary(
+                item => item.ProductId,
+                item => item.UnitPrice);
+        }
+
+        private bool MatchesCheckoutPriceSnapshot(CartViewModel cart)
+        {
+            var snapshot = Session["checkoutPriceSnapshot"] as Dictionary<int, double>;
+            return snapshot != null
+                && snapshot.Count == cart.Items.Count
+                && cart.Items.All(item => snapshot.ContainsKey(item.ProductId)
+                    && snapshot[item.ProductId].Equals(item.UnitPrice));
         }
 
         [Authorize]
@@ -149,6 +184,7 @@ namespace EMobileStore.Controllers
                 return RedirectToAction("Cart");
             }
 
+            SaveCheckoutPriceSnapshot(cart);
             ViewBag.Cart = cart;
             return View(new CheckoutViewModel());
         }
@@ -158,55 +194,65 @@ namespace EMobileStore.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult PlaceOrder(CheckoutViewModel model)
         {
-            var cart = BuildCartViewModel(GetCart());
-            if (!cart.Items.Any())
-            {
-                ModelState.AddModelError("", "Your cart is empty.");
-            }
-
-            if (!ModelState.IsValid)
-            {
-                ViewBag.Cart = cart;
-                return View("CheckForm", model);
-            }
-
             var username = User.Identity.Name;
             var total = 0.0;
             var count = 0;
 
-            foreach (var item in cart.Items)
+            // Hold a serializable read while rechecking the catalog and writing
+            // the order so another transaction cannot change prices in between.
+            using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
-                // Re-read the product so prices come from the database, not session.
-                var product = db.Products.Find(item.ProductId);
-                if (product == null)
+                var cart = BuildCartViewModel(GetCart());
+                if (!cart.Items.Any())
                 {
-                    continue;
+                    ModelState.AddModelError("", "Your cart is empty or no longer contains available products.");
                 }
 
-                var lineTotal = (product.price ?? 0) * item.Quantity;
-                db.Orders.Add(new Order
+                if (!ModelState.IsValid)
                 {
-                    Name = model.Name,
-                    CreationDate = DateTime.UtcNow,
-                    Payment = lineTotal,
-                    username = username,
-                    Product_fk = product.ProductId
-                });
+                    SaveCheckoutPriceSnapshot(cart);
+                    ViewBag.Cart = cart;
+                    return View("CheckForm", model);
+                }
 
-                total += lineTotal;
-                count += item.Quantity;
+                if (!MatchesCheckoutPriceSnapshot(cart))
+                {
+                    SaveCheckoutPriceSnapshot(cart);
+                    ModelState.AddModelError("", "Product prices have changed. Please review the updated total and place your order again.");
+                    ViewBag.Cart = cart;
+                    return View("CheckForm", model);
+                }
+
+                foreach (var item in cart.Items)
+                {
+                    var lineTotal = item.UnitPrice * item.Quantity;
+                    db.Orders.Add(new Order
+                    {
+                        Name = model.Name,
+                        CreationDate = DateTime.UtcNow,
+                        Payment = lineTotal,
+                        username = username,
+                        Product_fk = item.ProductId
+                    });
+
+                    total += lineTotal;
+                    count += item.Quantity;
+                }
+
+                if (count == 0)
+                {
+                    ModelState.AddModelError("", "Your cart does not contain any available products.");
+                    SaveCheckoutPriceSnapshot(cart);
+                    ViewBag.Cart = cart;
+                    return View("CheckForm", model);
+                }
+
+                db.SaveChanges();
+                transaction.Commit();
             }
 
-            if (count == 0)
-            {
-                ModelState.AddModelError("", "Your cart does not contain any available products.");
-                ViewBag.Cart = cart;
-                return View("CheckForm", model);
-            }
-
-            db.SaveChanges();
             Session.Remove("cart");
-
+            Session.Remove("checkoutPriceSnapshot");
             TempData["OrderTotal"] = total;
             TempData["OrderCount"] = count;
             return RedirectToAction("OrderConfirmation");
