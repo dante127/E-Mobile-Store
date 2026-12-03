@@ -9,11 +9,11 @@ namespace EMobileStore.Models
         public int ProductId { get; set; }
         public string Name { get; set; }
         public string Photo { get; set; }
-        public double UnitPrice { get; set; }
+        public decimal UnitPrice { get; set; }
         public int Quantity { get; set; }
         public int AvailableQuantity { get; set; }
 
-        public double LineTotal
+        public decimal LineTotal
         {
             get { return UnitPrice * Quantity; }
         }
@@ -33,7 +33,7 @@ namespace EMobileStore.Models
             get { return Items.Sum(i => i.Quantity); }
         }
 
-        public double Subtotal
+        public decimal Subtotal
         {
             get { return Items.Sum(i => i.LineTotal); }
         }

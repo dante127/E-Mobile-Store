@@ -40,6 +40,13 @@ namespace EMobileStore.Models
         public DbSet<Order> Orders { get; set; }
         public DbSet<ProductRating> ProductRatings { get; set; }
 
+        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<Product>().Property(product => product.price).HasPrecision(18, 2);
+            modelBuilder.Entity<Order>().Property(order => order.Payment).HasPrecision(18, 2);
+        }
+
         public static ApplicationDbContext Create()
         {
             return new ApplicationDbContext();

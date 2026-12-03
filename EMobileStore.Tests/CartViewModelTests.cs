@@ -9,20 +9,28 @@ namespace EMobileStore.Tests
         [Test]
         public void LineTotal_UsesUnitPriceAndQuantity()
         {
-            var item = new CartItemViewModel { UnitPrice = 12.5, Quantity = 3 };
+            var item = new CartItemViewModel { UnitPrice = 12.5m, Quantity = 3 };
 
-            Assert.AreEqual(37.5, item.LineTotal, 0.001);
+            Assert.AreEqual(37.5m, item.LineTotal);
+        }
+
+        [Test]
+        public void DecimalCurrencyTotals_AvoidFloatingPointRounding()
+        {
+            var item = new CartItemViewModel { UnitPrice = 0.10m, Quantity = 3 };
+
+            Assert.AreEqual(0.30m, item.LineTotal);
         }
 
         [Test]
         public void Totals_SumAllItems()
         {
             var cart = new CartViewModel();
-            cart.Items.Add(new CartItemViewModel { UnitPrice = 10, Quantity = 2 });
-            cart.Items.Add(new CartItemViewModel { UnitPrice = 5.5, Quantity = 1 });
+            cart.Items.Add(new CartItemViewModel { UnitPrice = 10m, Quantity = 2 });
+            cart.Items.Add(new CartItemViewModel { UnitPrice = 5.5m, Quantity = 1 });
 
             Assert.AreEqual(3, cart.ItemCount);
-            Assert.AreEqual(25.5, cart.Subtotal, 0.001);
+            Assert.AreEqual(25.5m, cart.Subtotal);
         }
 
         [Test]
@@ -31,7 +39,7 @@ namespace EMobileStore.Tests
             var cart = new CartViewModel();
 
             Assert.AreEqual(0, cart.ItemCount);
-            Assert.AreEqual(0, cart.Subtotal, 0.001);
+            Assert.AreEqual(0m, cart.Subtotal);
         }
 
         [Test]

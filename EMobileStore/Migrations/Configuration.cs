@@ -40,7 +40,7 @@ namespace EMobileStore.Migrations
             context.Products.Add(new Product
             {
                 Name = "iPhone X",
-                price = 999,
+                price = 999m,
                 quatity = 10,
                 Photo = "iPhoneX-up.png",
                 description = "Apple iPhone X with 64 GB storage.",
@@ -52,7 +52,7 @@ namespace EMobileStore.Migrations
             context.Products.Add(new Product
             {
                 Name = "Samsung Galaxy S9",
-                price = 899,
+                price = 899m,
                 quatity = 10,
                 Photo = "samsung-galaxys9.png",
                 description = "Samsung Galaxy S9 with 64 GB storage.",
@@ -64,7 +64,7 @@ namespace EMobileStore.Migrations
             context.Products.Add(new Product
             {
                 Name = "Huawei P20 Pro",
-                price = 799,
+                price = 799m,
                 quatity = 10,
                 Photo = "huawei-p20-pro.jpg",
                 description = "Huawei P20 Pro with 128 GB storage.",
@@ -76,7 +76,7 @@ namespace EMobileStore.Migrations
             context.Products.Add(new Product
             {
                 Name = "Wireless Earphones",
-                price = 159,
+                price = 159m,
                 quatity = 25,
                 Photo = "ipAirpods.jpg",
                 description = "Wireless earphones and charging case.",

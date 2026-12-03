@@ -75,7 +75,10 @@ than a hand-authored initial baseline.
   first use.
 - **Existing/legacy database:** back it up and test the upgrade on a copy
   first. Automatic migrations cannot infer the intent of arbitrary legacy
-  schema changes. Review the generated SQL where possible:
+  schema changes. The money-column update converts `Products.price` and
+  `Orders.Payment` from SQL `float` to `decimal(18,2)`; existing values are
+  rounded to cents during conversion. Review the data and generated SQL before
+  production deployment. Review the generated SQL where possible:
 
   ```powershell
   Update-Database -Script
@@ -232,7 +235,7 @@ template is next refreshed.
 - The legacy `Customer.Password` column is retained only so old databases
   remain readable; it is no longer used for authentication. Remove it in a
   future migration after confirming no legacy data is needed.
-- Checkout validates and decrements available stock transactionally, but the
-  current order model does not capture shipping addresses and still uses a
-  floating-point money type. Treat it as a demonstration checkout until those
-  business requirements are implemented.
+- Checkout validates and decrements available stock transactionally and uses
+  decimal money columns, but the current order model does not capture shipping
+  addresses. Treat it as a demonstration checkout until the remaining business
+  requirements are implemented.

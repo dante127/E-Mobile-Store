@@ -151,7 +151,7 @@ namespace EMobileStore.Controllers
                     ProductId = product.ProductId,
                     Name = product.Name,
                     Photo = product.Photo,
-                    UnitPrice = product.price ?? 0,
+                    UnitPrice = product.price ?? 0m,
                     Quantity = item.quantitiy,
                     AvailableQuantity = product.quatity ?? 0
                 });
@@ -169,7 +169,7 @@ namespace EMobileStore.Controllers
 
         private bool MatchesCheckoutPriceSnapshot(CartViewModel cart)
         {
-            var snapshot = Session["checkoutPriceSnapshot"] as Dictionary<int, double>;
+            var snapshot = Session["checkoutPriceSnapshot"] as Dictionary<int, decimal>;
             return snapshot != null
                 && snapshot.Count == cart.Items.Count
                 && cart.Items.All(item => snapshot.ContainsKey(item.ProductId)
@@ -196,7 +196,7 @@ namespace EMobileStore.Controllers
         public ActionResult PlaceOrder(CheckoutViewModel model)
         {
             var username = User.Identity.Name;
-            var total = 0.0;
+            var total = 0m;
             var count = 0;
 
             // Hold a serializable read while rechecking the catalog and writing
@@ -303,13 +303,13 @@ namespace EMobileStore.Controllers
 
         public ActionResult Lowprice()
         {
-            ViewBag.pall = db.Products.Where(s => s.price <= 800).ToList();
+            ViewBag.pall = db.Products.Where(s => s.price <= 800m).ToList();
             return View("ProductList");
         }
 
         public ActionResult Hightprice()
         {
-            ViewBag.pall = db.Products.Where(s => s.price > 800).ToList();
+            ViewBag.pall = db.Products.Where(s => s.price > 800m).ToList();
             return View("ProductList");
         }
 
