@@ -35,7 +35,17 @@ jobs:
         run: nuget restore EMobileStore.sln -NonInteractive -Verbosity normal
 
       - name: Build
-        run: msbuild EMobileStore.sln /m /p:Configuration=Release /p:Platform="Any CPU"
+        shell: pwsh
+        run: |
+          $output = & msbuild EMobileStore.sln /m /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          if ($exitCode -ne 0) {
+            $output | Where-Object { "$_" -match 'error\s+[A-Z]+' } | ForEach-Object {
+              Write-Output "::error::$($_)"
+            }
+            exit $exitCode
+          }
 
       - name: Run tests
         run: packages\NUnit.ConsoleRunner.3.12.0\tools\nunit3-console.exe EMobileStore.Tests\bin\Release\EMobileStore.Tests.dll
