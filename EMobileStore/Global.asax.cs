@@ -36,7 +36,7 @@ namespace EMobileStore
                 // Development convenience. Production releases should set
                 // AutoMigrateDatabase=false and run Update-Database explicitly.
                 Database.SetInitializer(
-                    new MigrateDatabaseToLatestVersion<ApplicationDbContext, Configuration>());
+                    new MigrateDatabaseToLatestVersion<ApplicationDbContext, EMobileStore.Migrations.Configuration>());
             }
             else
             {

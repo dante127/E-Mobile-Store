@@ -1,6 +1,7 @@
 using System;
 using System.Configuration;
 using System.Web.Mvc;
+using System.Web.Routing;
 
 namespace EMobileStore
 {
@@ -33,7 +34,7 @@ namespace EMobileStore
             var actionUrl = url.Action(
                 actionName,
                 controllerName,
-                routeValues,
+                new RouteValueDictionary(routeValues),
                 publicUri.Scheme,
                 publicUri.Authority);
             if (string.IsNullOrWhiteSpace(actionUrl))
