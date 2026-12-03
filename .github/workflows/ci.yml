@@ -9,7 +9,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify .NET Framework 4.8
         shell: pwsh
@@ -18,10 +18,10 @@ jobs:
           if ($release -lt 528040) { throw ".NET Framework 4.8 or later is required." }
 
       - name: Set up NuGet
-        uses: NuGet/setup-nuget@v2
+        uses: NuGet/setup-nuget@v4
 
       - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v3
 
       - name: Verify solution header
         shell: pwsh
