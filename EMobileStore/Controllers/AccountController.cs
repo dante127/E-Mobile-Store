@@ -159,7 +159,11 @@ namespace EMobileStore.Controllers
                     try
                     {
                         var code = await UserManager.GenerateEmailConfirmationTokenAsync(user.Id);
-                        var callbackUrl = Url.Action("ConfirmEmail", "Account", new { userId = user.Id, code = code }, protocol: Request.Url.Scheme);
+                        var callbackUrl = HttpUtility.HtmlAttributeEncode(PublicUrlFactory.Action(
+                            Url,
+                            "ConfirmEmail",
+                            "Account",
+                            new { userId = user.Id, code = code }));
                         await UserManager.SendEmailAsync(user.Id, "Confirm your account", "Please confirm your account by clicking <a href=\"" + callbackUrl + "\">here</a>");
                     }
                     catch (Exception ex)
@@ -216,7 +220,11 @@ namespace EMobileStore.Controllers
                 try
                 {
                     var code = await UserManager.GeneratePasswordResetTokenAsync(user.Id);
-                    var callbackUrl = Url.Action("ResetPassword", "Account", new { userId = user.Id, code = code }, protocol: Request.Url.Scheme);
+                    var callbackUrl = HttpUtility.HtmlAttributeEncode(PublicUrlFactory.Action(
+                        Url,
+                        "ResetPassword",
+                        "Account",
+                        new { userId = user.Id, code = code }));
                     await UserManager.SendEmailAsync(user.Id, "Reset Password", "Please reset your password by clicking <a href=\"" + callbackUrl + "\">here</a>");
                 }
                 catch (Exception ex)

@@ -107,8 +107,16 @@ products; they will not be recreated while any product exists.
 | `AutoMigrateDatabase` | Enables automatic migration at runtime; keep `false` in production |
 | `RequireHttps` | Enables `RequireHttpsAttribute` and secure authentication cookies |
 | `AdminEmail`, `AdminPassword` | Optional bootstrap admin (environment variables are preferred) |
+| `PublicBaseUrl` / `EMOBILESTORE_PUBLIC_BASE_URL` | Canonical public origin for account confirmation and password-reset links; set to the HTTPS site origin (for example, `https://store.example.com`) |
 | `SmtpHost`, `SmtpPort`, `SmtpFrom`, `SmtpUsername`, `SmtpPassword`, `SmtpEnableSsl` | Email delivery |
 | `SmsWebhookUrl` | SMS delivery endpoint; the app POSTs JSON `{ "to": "...", "text": "..." }` |
+
+Set `PublicBaseUrl` or `EMOBILESTORE_PUBLIC_BASE_URL` to the canonical HTTPS
+origin used in account confirmation and password-reset emails. This must be a
+trusted site origin (for example, `https://store.example.com`); the application
+will not construct email links from the incoming request host. For local
+HTTP development, `http://localhost` is permitted. Email-link generation fails
+closed when this setting is missing or invalid.
 
 The SMTP settings can also be supplied as `EMOBILESTORE_SMTP_HOST`,
 `EMOBILESTORE_SMTP_PORT`, `EMOBILESTORE_SMTP_FROM`,
