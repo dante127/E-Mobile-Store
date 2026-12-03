@@ -162,18 +162,14 @@ namespace EMobileStore.Controllers
 
         private void SaveCheckoutPriceSnapshot(CartViewModel cart)
         {
-            Session["checkoutPriceSnapshot"] = cart.Items.ToDictionary(
-                item => item.ProductId,
-                item => item.UnitPrice);
+            Session["checkoutPriceSnapshot"] = CartPriceSnapshot.Capture(cart);
         }
 
         private bool MatchesCheckoutPriceSnapshot(CartViewModel cart)
         {
-            var snapshot = Session["checkoutPriceSnapshot"] as Dictionary<int, decimal>;
-            return snapshot != null
-                && snapshot.Count == cart.Items.Count
-                && cart.Items.All(item => snapshot.ContainsKey(item.ProductId)
-                    && snapshot[item.ProductId].Equals(item.UnitPrice));
+            return CartPriceSnapshot.Matches(
+                Session["checkoutPriceSnapshot"] as IDictionary<int, decimal>,
+                cart);
         }
 
         [Authorize]

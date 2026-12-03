@@ -44,6 +44,24 @@ namespace EMobileStore.Models
         }
     }
 
+    public static class CartPriceSnapshot
+    {
+        public static Dictionary<int, decimal> Capture(CartViewModel cart)
+        {
+            return cart.Items.ToDictionary(item => item.ProductId, item => item.UnitPrice);
+        }
+
+        public static bool Matches(
+            IDictionary<int, decimal> snapshot,
+            CartViewModel currentCart)
+        {
+            return snapshot != null
+                && snapshot.Count == currentCart.Items.Count
+                && currentCart.Items.All(item => snapshot.ContainsKey(item.ProductId)
+                    && snapshot[item.ProductId] == item.UnitPrice);
+        }
+    }
+
     public class CheckoutViewModel
     {
         [Required]
