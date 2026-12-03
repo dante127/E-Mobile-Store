@@ -23,8 +23,16 @@ jobs:
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Verify solution header
+        shell: pwsh
+        run: |
+          $header = Get-Content EMobileStore.sln -TotalCount 1
+          if ($header -notmatch '^Microsoft Visual Studio Solution File, Format Version') {
+            throw "The solution file must begin with its Visual Studio solution header."
+          }
+
       - name: Restore packages
-        run: nuget restore EMobileStore.sln
+        run: nuget restore EMobileStore.sln -NonInteractive -Verbosity normal
 
       - name: Build
         run: msbuild EMobileStore.sln /m /p:Configuration=Release /p:Platform="Any CPU"
