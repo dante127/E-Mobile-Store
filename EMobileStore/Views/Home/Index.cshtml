@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewBag.Title = "Home Page";
 }
 
@@ -167,9 +167,7 @@
                                         <div class="product-content">
                                             <h5><a href="#" class="product-title">@p.Name<strong>(@p.storage, @p.color)</strong></a></h5>
                                             <div class="product-meta">
-                                                <a href="#" class="product-price">@(p.price - 100) $</a>
-                                                <a href="#" class="discounted-price">@p.price$</a>
-                                                <span class="offer-price">20%off</span>
+                                                <span class="product-price">@p.price</span>
                                             </div>
                                             <div class="shopping-btn">
                                                 <a href="#" class="product-btn btn-like"><i class="fa fa-heart"></i></a>
@@ -214,9 +212,7 @@
                                     <div class="product-content">
                                         <h5><a href="#" class="product-title">@p.Name<strong>(@p.storage, @p.color)</strong></a></h5>
                                         <div class="product-meta">
-                                            <a href="#" class="product-price">@(p.price - 100) $</a>
-                                            <a href="#" class="discounted-price">@p.price$</a>
-                                            <span class="offer-price">40%off</span>
+                                            <span class="product-price">@p.price</span>
                                         </div>
                                         <div class="shopping-btn">
                                             <a href="#" class="product-btn btn-like"><i class="fa fa-heart"></i></a>
