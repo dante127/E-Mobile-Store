@@ -48,4 +48,16 @@ jobs:
           }
 
       - name: Run tests
-        run: packages\NUnit.ConsoleRunner.3.12.0\tools\nunit3-console.exe EMobileStore.Tests\bin\Release\EMobileStore.Tests.dll
+        shell: pwsh
+        run: |
+          $runner = "packages\NUnit.ConsoleRunner.3.12.0\tools\nunit3-console.exe"
+          $testAssembly = "EMobileStore.Tests\bin\Release\EMobileStore.Tests.dll"
+          if (!(Test-Path $runner)) { throw "NUnit console runner not found: $runner" }
+          if (!(Test-Path $testAssembly)) { throw "Test assembly not found: $testAssembly" }
+          $output = & $runner $testAssembly 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          if ($exitCode -ne 0) {
+            $output | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $exitCode
+          }
